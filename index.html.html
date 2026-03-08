@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>CID Administration</title>
+<style>
+/* عام */
+body{
+  margin:0;
+  font-family:Segoe UI, sans-serif;
+  background:#0f0f0f;
+  color:white;
+  scroll-behavior: smooth;
+}
+
+/* الهيدر والشعار */
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#1a1a1a;
+  padding:15px 30px;
+  border-radius:10px;
+  box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+
+header h2{
+  margin:0;
+  font-size:24px;
+  letter-spacing:1px;
+}
+
+.logo-header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.logo-header img{
+  width:90px;
+  border-radius:12px;
+  transition:0.4s;
+}
+
+.logo-header img:hover{
+  transform:scale(1.15);
+  filter:drop-shadow(0 0 15px gold);
+}
+
+/* تسجيل الدخول والحساب */
+.auth{
+  width:420px;
+  margin:50px auto;
+  background:#1a1a1a;
+  padding:35px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 0 15px rgba(255,215,0,0.2);
+}
+
+.auth input, .auth select{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  background:#222;
+  border:none;
+  border-radius:6px;
+  color:white;
+  transition:0.3s;
+}
+
+.auth input:focus, .auth select:focus{
+  outline:none;
+  box-shadow:0 0 8px gold;
+}
+
+.auth button{
+  width:100%;
+  padding:12px;
+  background:#333;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  color:white;
+  transition:0.3s;
+}
+
+.auth button:hover{
+  color:gold;
+  box-shadow:0 0 12px gold;
+}
+
+/* داشبورد */
+.dashboard{
+  display:none;
+  padding:20px;
+}
+
+.stats{
+  display:flex;
+  gap:15px;
+  margin:20px 0;
+}
+
+.stat{
+  flex:1;
+  background:#1a1a1a;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+  transition:0.3s;
+}
+
+.stat:hover{
+  box-shadow:0 0 15px gold;
+}
+
+/* القائمة */
+nav{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+
+nav button{
+  padding:12px 18px;
+  background:#222;
+  border:none;
+  border-radius:6px;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+nav button:hover{
+  color:gold;
+  box-shadow:0 0 12px gold;
+}
+
+/* الجداول */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+
+th,td{
+  border:1px solid #444;
+  padding:10px;
+  text-align:center;
+  transition:0.3s;
+}
+
+th{
+  background:#222;
+}
+
+tr:hover{
+  background:rgba(255,215,0,0.05);
+}
+
+/* حذف */
+.delete{
+  color:red;
+  cursor:pointer;
+  font-size:18px;
+  font-weight:bold;
+}
+
+/* الفورم */
+.form{
+  margin:15px 0;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.form input, .form select{
+  padding:10px;
+  background:#222;
+  border:none;
+  border-radius:6px;
+  color:white;
+  transition:0.3s;
+}
+
+.form input:focus, .form select:focus{
+  outline:none;
+  box-shadow:0 0 8px gold;
+}
+
+.form button{
+  background:#333;
+  border:none;
+  color:white;
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.form button:hover{
+  color:gold;
+  box-shadow:0 0 12px gold;
+}
+
+img.small{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  transition:0.3s;
+}
+
+img.small:hover{
+  transform:scale(1.1);
+  filter:drop-shadow(0 0 10px gold);
+}
+</style>
+</head>
+<body>
+
+<!-- الهيدر مع الشعار -->
+<header>
+<div class="logo-header">
+<img src="https://media.discordapp.net/attachments/1114941145680719993/1478855137630883912/CIDpng.png?ex=69ae87ec&is=69ad366c&hm=68e6d0ee624f00d72219b87d5fcda8e8a8e0d79c4d13c27460be55bb25d75fe9&=&format=webp&quality=lossless&width=791&height=791" alt="CID Logo">
+<h2>CID Administration</h2>
+</div>
+<div>
+<span id="roleText"></span>
+<button onclick="logout()">خروج</button>
+</div>
+</header>
+
+<!-- تسجيل الدخول -->
+<div class="auth" id="loginBox">
+<h2>تسجيل الدخول</h2>
+<input id="loginUser" placeholder="اسم المستخدم">
+<input id="loginPass" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<br><br>
+<button onclick="showRegister()">إنشاء حساب</button>
+</div>
+
+<!-- تسجيل حساب -->
+<div class="auth" id="registerBox" style="display:none">
+<h2>إنشاء حساب</h2>
+<input id="regUser" placeholder="اسم المستخدم">
+<input id="regPass" type="password" placeholder="كلمة المرور">
+<select id="regRole">
+<option value="agent">Agent</option>
+<option value="guest">Guest</option>
+</select>
+<button onclick="register()">تسجيل</button>
+</div>
+
+<!-- داشبورد -->
+<div class="dashboard" id="dashboard">
+
+<div class="stats">
+<div class="stat">
+المجرمين
+<h3 id="criminalCount">0</h3>
+</div>
+<div class="stat">
+الأعضاء
+<h3 id="memberCount">0</h3>
+</div>
+<div class="stat">
+القضايا
+<h3 id="caseCount">0</h3>
+</div>
+</div>
+
+<nav>
+<button onclick="showSection('criminals')">المجرمين</button>
+<button onclick="showSection('members')">الأعضاء</button>
+<button onclick="showSection('cases')">القضايا</button>
+<button onclick="showSection('tasks')">المهام</button>
+<button onclick="apply()">التقديم CID</button>
+</nav>
+
+<!-- أقسام -->
+<div id="criminals">
+<h3>قاعدة بيانات المجرمين</h3>
+<div class="form">
+<input id="searchCriminal" placeholder="بحث" onkeyup="searchCriminal()">
+<input id="criminalName" placeholder="الاسم">
+<select id="criminalStatus">
+<option>مطلوب</option>
+<option>مقبوض عليه</option>
+<option>تحت التحقيق</option>
+</select>
+<input type="file" id="criminalImg">
+<button onclick="addCriminal()">إضافة</button>
+</div>
+<table id="criminalTable">
+<tr>
+<th>الصورة</th>
+<th>الاسم</th>
+<th>الحالة</th>
+<th>×</th>
+</tr>
+</table>
+</div>
+
+<div id="members" style="display:none">
+<h3>أعضاء القسم</h3>
+<div class="form">
+<input id="memberName" placeholder="الاسم">
+<select id="memberRank">
+<option>Agent</option>
+<option>Senior Agent</option>
+<option>Commander</option>
+</select>
+<button onclick="addMember()">إضافة</button>
+</div>
+<table id="memberTable">
+<tr>
+<th>الاسم</th>
+<th>الرتبة</th>
+<th>×</th>
+</tr>
+</table>
+</div>
+
+<div id="cases" style="display:none">
+<h3>القضايا</h3>
+<div class="form">
+<input id="caseName" placeholder="اسم القضية">
+<input type="file" id="caseFile">
+<button onclick="addCase()">إضافة</button>
+</div>
+<table id="caseTable">
+<tr>
+<th>القضية</th>
+<th>الدليل</th>
+<th>×</th>
+</tr>
+</table>
+</div>
+
+<div id="tasks" style="display:none">
+<h3>طلب مهمة</h3>
+<div class="form">
+<input id="taskCode" placeholder="الكود العسكري">
+<input id="taskReason" placeholder="سبب المهمة">
+<input id="taskDuration" placeholder="المدة">
+<button onclick="addTask()">إضافة</button>
+</div>
+<table id="taskTable">
+<tr>
+<th>الكود</th>
+<th>السبب</th>
+<th>المدة</th>
+<th>×</th>
+</tr>
+</table>
+</div>
+
+</div>
+
+<script>
+let users=JSON.parse(localStorage.getItem("users")||"[]");
+
+function register(){
+users.push({user:regUser.value,pass:regPass.value,role:regRole.value});
+localStorage.setItem("users",JSON.stringify(users));
+alert("تم إنشاء الحساب");
+registerBox.style.display="none";
+loginBox.style.display="block";
+}
+
+function showRegister(){
+loginBox.style.display="none";
+registerBox.style.display="block";
+}
+
+function login(){
+let u=loginUser.value,p=loginPass.value;
+if(u=="admin"&&p=="admin123"){start("admin");return;}
+let user=users.find(x=>x.user==u&&x.pass==p);
+if(user){start(user.role);}else{alert("بيانات خاطئة");}
+}
+
+function start(role){
+loginBox.style.display="none";
+dashboard.style.display="block";
+roleText.innerText="Rank: "+role;
+}
+
+function logout(){location.reload();}
+
+function showSection(id){
+document.querySelectorAll("#dashboard > div").forEach(x=>{if(x.id)x.style.display="none";});
+document.getElementById(id).style.display="block";
+}
+
+function apply(){window.open("https://docs.google.com/forms/d/e/1FAIpQLSdH6dl4T29NnKkoJSbs6aWFEvo3gNDkb05INxNrtG1Hq7_q-Q/viewform");}
+
+function addCriminal(){
+let name=criminalName.value,status=criminalStatus.value,file=criminalImg.files[0];
+let row=criminalTable.insertRow();
+let img=row.insertCell();
+if(file){let reader=new FileReader();reader.onload=e=>{img.innerHTML='<img class="small" src="'+e.target.result+'">';};reader.readAsDataURL(file);}
+row.insertCell().innerText=name;
+row.insertCell().innerText=status;
+let del=row.insertCell();
+del.innerHTML='<span class="delete">×</span>';
+del.onclick=()=>{row.remove();updateStats();}
+updateStats();
+}
+
+function addMember(){
+let row=memberTable.insertRow();
+row.insertCell().innerText=memberName.value;
+row.insertCell().innerText=memberRank.value;
+let del=row.insertCell();
+del.innerHTML='<span class="delete">×</span>';
+del.onclick=()=>{row.remove();updateStats();}
+updateStats();
+}
+
+function addCase(){
+let row=caseTable.insertRow();
+row.insertCell().innerText=caseName.value;
+let file=caseFile.files[0];
+let cell=row.insertCell();
+if(file){cell.innerText=file.name;}
+let del=row.insertCell();
+del.innerHTML='<span class="delete">×</span>';
+del.onclick=()=>{row.remove();updateStats();}
+updateStats();
+}
+
+function addTask(){
+let row=taskTable.insertRow();
+row.insertCell().innerText=taskCode.value;
+row.insertCell().innerText=taskReason.value;
+row.insertCell().innerText=taskDuration.value;
+let del=row.insertCell();
+del.innerHTML='<span class="delete">×</span>';
+del.onclick=()=>row.remove();
+}
+
+function searchCriminal(){
+let input=searchCriminal.value.toLowerCase();
+let rows=criminalTable.rows;
+for(let i=1;i<rows.length;i++){
+let name=rows[i].cells[1].innerText.toLowerCase();
+rows[i].style.display=name.includes(input)?"":"none";
+}
+}
+
+function updateStats(){
+criminalCount.innerText=criminalTable.rows.length-1;
+memberCount.innerText=memberTable.rows.length-1;
+caseCount.innerText=caseTable.rows.length-1;
+}
+</script>
+
+</body>
+</html>
